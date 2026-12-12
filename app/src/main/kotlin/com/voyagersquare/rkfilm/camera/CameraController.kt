@@ -252,7 +252,7 @@ class CameraController(private val context: Context) {
         Camera2CameraControl.from(cam.cameraControl).setCaptureRequestOptions(b.build())
     }
 
-    fun setZoom(ratio: Float) {
+    fun zoomTo(ratio: Float) {
         camera?.cameraControl?.setZoomRatio(ratio.coerceIn(caps.minZoom, caps.maxZoom))
     }
 

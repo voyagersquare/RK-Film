@@ -222,7 +222,7 @@ fun CameraScreen(shutterEvents: SharedFlow<Unit>, vm: CameraViewModel = viewMode
                     }
                     .pointerInput(Unit) {
                         detectTransformGestures { _, _, zoomChange, _ ->
-                            if (abs(zoomChange - 1f) > 0.001f) controller.setZoom(controller.zoom * zoomChange)
+                            if (abs(zoomChange - 1f) > 0.001f) controller.zoomTo(controller.zoom * zoomChange)
                         }
                     },
             )
@@ -361,7 +361,7 @@ private fun ZoomRow(controller: CameraController, onImport: () -> Unit) {
                     label,
                     color = if (active) Orange else Color.White,
                     fontSize = 16.sp,
-                    modifier = Modifier.clickable { controller.setZoom(z) }.padding(horizontal = 16.dp, vertical = 8.dp),
+                    modifier = Modifier.clickable { controller.zoomTo(z) }.padding(horizontal = 16.dp, vertical = 8.dp),
                 )
             }
         }
