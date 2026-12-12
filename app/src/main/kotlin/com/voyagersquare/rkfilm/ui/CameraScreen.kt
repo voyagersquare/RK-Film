@@ -263,9 +263,7 @@ fun CameraScreen(shutterEvents: SharedFlow<Unit>, vm: CameraViewModel = viewMode
                 ProRow(controller, openParam) { p -> openParam = if (openParam == p) null else p; showSettings = false }
             }
 
-            AnimatedVisibility(showSettings, enter = fadeIn(), exit = fadeOut()) {
-                SettingsPanel(vm, onImport = { showSettings = false; openImport() })
-            }
+            SettingsOverlay(showSettings, vm, onImport = { showSettings = false; openImport() })
 
             Box(Modifier.fillMaxSize().alpha(flashOverlay.value).background(Color.Black))
         }
@@ -554,6 +552,13 @@ private fun ShutterButton(onClick: () -> Unit) {
         contentAlignment = Alignment.Center,
     ) {
         Box(Modifier.fillMaxSize().scale(scale).background(Color.White, CircleShape))
+    }
+}
+
+@Composable
+private fun SettingsOverlay(visible: Boolean, vm: CameraViewModel, onImport: () -> Unit) {
+    AnimatedVisibility(visible, enter = fadeIn(), exit = fadeOut()) {
+        SettingsPanel(vm, onImport)
     }
 }
 
