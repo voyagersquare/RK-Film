@@ -1,0 +1,52 @@
+name: Izgradnja APK-a
+
+on:
+  push:
+    branches: [ main, "claude/**" ]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Testovi obrade slike
+        run: ./gradlew :filmcore:test --stacktrace
+
+      - name: Izgradnja APK-a
+        run: ./gradlew :app:assembleRelease --stacktrace
+
+      - name: Preimenuj APK
+        run: |
+          mkdir -p out
+          cp app/build/outputs/apk/release/app-release.apk "out/RK-Film-${GITHUB_RUN_NUMBER}.apk"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RK-Film-apk
+          path: out/*.apk
+
+      # Najnoviji APK uvijek na istoj adresi (lako preuzimanje s mobitela):
+      # https://github.com/<vlasnik>/<repo>/releases/tag/najnovije
+      - name: Objavi kao "najnovije"
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete najnovije --yes --cleanup-tag || true
+          gh release create najnovije out/*.apk \
+            --title "RK Film – najnovija verzija (#${GITHUB_RUN_NUMBER})" \
+            --notes "Grana: ${GITHUB_REF_NAME}, commit ${GITHUB_SHA::7}. Preuzmi APK na mobitelu i instaliraj." \
+            --prerelease --target "${GITHUB_SHA}"
