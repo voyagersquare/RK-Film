@@ -47,6 +47,3 @@ Gumb s tri kruga (desno od zuma) uvozi postojeću fotografiju i primjenjuje odab
 | Film | Vrsta | Izvor |
 |---|---|---|
 | Potsdam Kino 100 | C/B | analiza uzoraka + ORWO UN54 datasheet |
-| Topli negativ 400 | boja | generički izgled (nije analiziran) |
-| Kino 500T | boja | generički izgled (nije analiziran) |
-| Dijapozitiv 100 | boja | generički izgled (nije analiziran) |
