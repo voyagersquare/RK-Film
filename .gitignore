@@ -9,3 +9,11 @@ captures/
 __pycache__/
 *.pyc
 /out/
+
+# Uzorci filmova (tuđe fotografije) se ne objavljuju – samo lokalno za analizu
+samples/**/*.jpg
+samples/**/*.jpeg
+samples/**/*.png
+samples/**/*.tif
+samples/**/*.tiff
+samples/**/*.webp

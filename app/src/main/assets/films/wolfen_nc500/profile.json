@@ -1,0 +1,109 @@
+{
+  "id": "wolfen_nc500",
+  "name": "Wolfen NC500",
+  "type": "color",
+  "iso": 400,
+  "order": 2,
+  "description": "ORWO Wolfen NC500, negativ u boji (C-41). Izraženo zrno, prigušene boje, duboke sjene, zelenkasti srednji tonovi i tirkizno plavo.",
+  "lut": "lut.cube",
+  "grain": {
+    "amount": 0.9,
+    "size": 2.8,
+    "chroma": 0.2,
+    "shadows": 0.05,
+    "midtones": 1.0,
+    "highlights": 0.0,
+    "roughness": 0.3
+  },
+  "halation": {
+    "amount": 0.18,
+    "threshold": 0.8,
+    "radius": 0.01,
+    "color": [
+      1.0,
+      0.45,
+      0.15
+    ]
+  },
+  "vignette": {
+    "amount": 0.06,
+    "softness": 0.65
+  },
+  "softness": 0.8,
+  "look": {
+    "tone_curve": [
+      [
+        0.0,
+        0.085
+      ],
+      [
+        0.2,
+        0.165
+      ],
+      [
+        0.345,
+        0.335
+      ],
+      [
+        0.565,
+        0.572
+      ],
+      [
+        0.785,
+        0.804
+      ],
+      [
+        1.0,
+        0.978
+      ]
+    ],
+    "saturation": 0.8,
+    "sat_shadows": 0.85,
+    "sat_highlights": 0.85,
+    "shadow_tint": [
+      -0.004,
+      0.009
+    ],
+    "midtone_tint": [
+      -0.011,
+      0.007
+    ],
+    "highlight_tint": [
+      -0.003,
+      0.007
+    ],
+    "hue_shifts": [
+      {
+        "hue": -106,
+        "width": 30,
+        "shift": -9,
+        "sat": 0.8
+      },
+      {
+        "hue": 132,
+        "width": 25,
+        "shift": 4,
+        "sat": 1.0
+      },
+      {
+        "hue": 49,
+        "width": 25,
+        "shift": 2,
+        "sat": 1.0
+      },
+      {
+        "hue": 27,
+        "width": 20,
+        "shift": 0,
+        "sat": 1.05
+      },
+      {
+        "hue": 96,
+        "width": 25,
+        "shift": -4,
+        "sat": 0.95
+      }
+    ]
+  },
+  "notes": "Verzija 1 (2026-12-12): mjerenje 12 uzoraka (samples/wolfen_nc500) alatom analyze.py + kalibracija zrna (smanjeni uzorci, ~810 px visine). Izvori: recenzije (35mmc, Phillip Reeve, analogreference) – prigušene boje, posebno plave; vrlo izraženo zrno; sjene brzo padaju."
+}

@@ -28,7 +28,7 @@ Gumb s tri kruga (desno od zuma) uvozi postojeću fotografiju i primjenjuje odab
 
 ## Novi film
 
-1. Stavi skenove filma u `samples/<id_filma>/` (originalne skenove, ne smanjene i ne jako komprimirane, jer se inače izgubi zrno).
+1. Stavi skenove filma u `samples/<id_filma>/` (originalne skenove, ne smanjene i ne jako komprimirane, jer se inače izgubi zrno). Slike se ne objavljuju na GitHubu.
 2. Pokreni analizu:
    ```bash
    python3 tools/filmlab/analyze.py samples/<id_filma> --id <id_filma> --name "Naziv" --iso 400 --write
@@ -47,3 +47,4 @@ Gumb s tri kruga (desno od zuma) uvozi postojeću fotografiju i primjenjuje odab
 | Film | Vrsta | Izvor |
 |---|---|---|
 | Potsdam Kino 100 | C/B | analiza uzoraka + ORWO UN54 datasheet |
+| Wolfen NC500 | boja | mjerenje 12 uzoraka + kalibracija zrna + recenzije |
