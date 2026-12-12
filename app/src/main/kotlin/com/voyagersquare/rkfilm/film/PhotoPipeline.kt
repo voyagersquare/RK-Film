@@ -18,6 +18,7 @@ import java.nio.ByteBuffer
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import kotlin.math.roundToInt
 import kotlin.math.sqrt
 
 /** Učitavanje filmova iz assets/films/<id>/. */
@@ -40,33 +41,63 @@ object PhotoPipeline {
     private const val MAX_PIXELS = 26_000_000L
     private const val ALBUM = "Pictures/RK Film"
 
-    fun processJpeg(context: Context, jpeg: ByteArray, film: Film, profile: FilmProfile, saveOriginal: Boolean): SavedPhoto {
+    /** @param cropRatio omjer duže i kraće stranice (npr. 1.5 za 3:2); null = bez izrezivanja */
+    fun processJpeg(
+        context: Context, jpeg: ByteArray, film: Film, profile: FilmProfile, saveOriginal: Boolean,
+        cropRatio: Float? = null,
+    ): SavedPhoto {
         val stamp = timestamp()
         if (saveOriginal) {
             runCatching { saveBytes(context, jpeg, "RKFILM_${stamp}_original.jpg", "$ALBUM/Original") }
                 .onFailure { Log.w(TAG, "original", it) }
         }
         val bitmap = decode(ImageDecoder.createSource(ByteBuffer.wrap(jpeg)))
-        return develop(context, bitmap, film, profile, "RKFILM_${stamp}_${film.id}.jpg") {
+        return develop(context, bitmap, film, profile, "RKFILM_${stamp}_${film.id}.jpg", cropRatio) {
             ExifInterface(ByteArrayInputStream(jpeg))
         }
     }
 
     fun processUri(context: Context, uri: Uri, film: Film, profile: FilmProfile): SavedPhoto {
         val bitmap = decode(ImageDecoder.createSource(context.contentResolver, uri))
-        return develop(context, bitmap, film, profile, "RKFILM_${timestamp()}_${film.id}.jpg") {
+        return develop(context, bitmap, film, profile, "RKFILM_${timestamp()}_${film.id}.jpg", null) {
             context.contentResolver.openInputStream(uri)?.use { ExifInterface(it) }
         }
     }
 
     private fun develop(
-        context: Context, bitmap: Bitmap, film: Film, profile: FilmProfile, name: String,
+        context: Context, source: Bitmap, film: Film, profile: FilmProfile, name: String, cropRatio: Float?,
         exifSource: () -> ExifInterface?,
     ): SavedPhoto {
-        val w = bitmap.width
-        val h = bitmap.height
+        // Izrezivanje na zadani omjer (centralno): skraćuje se kraća stranica,
+        // pa uspravna fotografija postaje 2:3, a položena 3:2.
+        val sw = source.width
+        val sh = source.height
+        var w = sw
+        var h = sh
+        if (cropRatio != null) {
+            val long = maxOf(sw, sh)
+            val short = minOf(sw, sh)
+            val targetShort = (long / cropRatio).roundToInt()
+            if (targetShort < short) {
+                if (sw >= sh) h = targetShort else w = targetShort
+            } else {
+                val targetLong = (short * cropRatio).roundToInt()
+                if (targetLong < long) {
+                    if (sw >= sh) w = targetLong else h = targetLong
+                }
+            }
+        }
+        val x0 = (sw - w) / 2
+        val y0 = (sh - h) / 2
+
         var pixels: IntArray? = IntArray(w * h)
-        bitmap.getPixels(pixels!!, 0, w, 0, 0, w, h)
+        source.getPixels(pixels!!, 0, w, x0, y0, w, h)
+        val bitmap = if (w == sw && h == sh) {
+            source
+        } else {
+            source.recycle()
+            Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        }
         FilmProcessor(profile, film.lut).process(pixels, w, h)
         bitmap.setPixels(pixels, 0, w, 0, 0, w, h)
         @Suppress("UNUSED_VALUE")

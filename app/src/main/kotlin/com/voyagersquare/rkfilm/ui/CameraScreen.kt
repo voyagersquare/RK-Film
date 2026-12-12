@@ -193,6 +193,11 @@ fun CameraScreen(shutterEvents: SharedFlow<Unit>, vm: CameraViewModel = viewMode
                     ChevronIcon(up = showSettings)
                 }
             }
+            Text(
+                vm.format.label, color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.clickable { vm.toggleFormat() }.padding(horizontal = 6.dp, vertical = 8.dp),
+            )
+            Spacer(Modifier.width(16.dp))
             film?.let {
                 Text(if (it.profile.type == FilmType.BW) "C/B" else "BOJA", color = Color.White, fontSize = 16.sp,
                     fontWeight = FontWeight.SemiBold)
@@ -201,8 +206,8 @@ fun CameraScreen(shutterEvents: SharedFlow<Unit>, vm: CameraViewModel = viewMode
             }
         }
 
-        // ---------------------------------------------------------------- pregled 3:4
-        BoxWithConstraints(Modifier.fillMaxWidth().aspectRatio(3f / 4f)) {
+        // ---------------------------------------------------------------- pregled (2:3 ili 3:4 uspravno)
+        BoxWithConstraints(Modifier.fillMaxWidth().aspectRatio(1f / vm.format.ratio)) {
             val density = LocalDensity.current
             AndroidView(
                 factory = { glView },
