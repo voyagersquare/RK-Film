@@ -22,6 +22,12 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
+/** Format fotografije (omjer duže i kraće stranice). */
+enum class PhotoFormat(val label: String, val ratio: Float) {
+    R3_2("3:2", 1.5f),
+    R4_3("4:3", 4f / 3f),
+}
+
 class CameraViewModel(app: Application) : AndroidViewModel(app) {
 
     private val prefs = app.getSharedPreferences("rkfilm", Context.MODE_PRIVATE)
@@ -39,6 +45,12 @@ class CameraViewModel(app: Application) : AndroidViewModel(app) {
     var showGrid by mutableStateOf(prefs.getBoolean("grid", false))
         private set
     var saveOriginal by mutableStateOf(prefs.getBoolean("original", false))
+        private set
+
+    /** 3:2 kao kod 35 mm filma (zadano) ili puni 4:3 senzor. */
+    var format by mutableStateOf(
+        PhotoFormat.entries.firstOrNull { it.name == prefs.getString("format", null) } ?: PhotoFormat.R3_2
+    )
         private set
 
     var developing by mutableIntStateOf(0)
@@ -70,6 +82,11 @@ class CameraViewModel(app: Application) : AndroidViewModel(app) {
         prefs.edit().putBoolean("grid", showGrid).apply()
     }
 
+    fun toggleFormat() {
+        format = if (format == PhotoFormat.R3_2) PhotoFormat.R4_3 else PhotoFormat.R3_2
+        prefs.edit().putString("format", format.name).apply()
+    }
+
     fun toggleSaveOriginal() {
         saveOriginal = !saveOriginal
         prefs.edit().putBoolean("original", saveOriginal).apply()
@@ -79,7 +96,8 @@ class CameraViewModel(app: Application) : AndroidViewModel(app) {
         val f = film ?: return
         val profile = effectiveProfile(f)
         val keepOriginal = saveOriginal
-        develop { PhotoPipeline.processJpeg(getApplication(), jpeg, f, profile, keepOriginal) }
+        val ratio = format.ratio
+        develop { PhotoPipeline.processJpeg(getApplication(), jpeg, f, profile, keepOriginal, ratio) }
     }
 
     fun developImport(uri: Uri) {
